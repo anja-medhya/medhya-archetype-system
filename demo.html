@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archetype Plan Display Demo</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="ArchetypePlanDisplay.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #fafafa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        /* Tailwind CSS gradient classes simulation */
+        .bg-gradient-to-r {
+            background-image: linear-gradient(to right, var(--tw-gradient-stops));
+        }
+        
+        .from-blue-400 {
+            --tw-gradient-from: #60a5fa;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(96 165 250 / 0));
+        }
+        
+        .to-blue-600 {
+            --tw-gradient-to: #2563eb;
+        }
+        
+        .from-orange-400 {
+            --tw-gradient-from: #fb923c;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(251 146 60 / 0));
+        }
+        
+        .to-orange-600 {
+            --tw-gradient-to: #ea580c;
+        }
+        
+        .from-green-400 {
+            --tw-gradient-from: #4ade80;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(74 222 128 / 0));
+        }
+        
+        .to-green-600 {
+            --tw-gradient-to: #16a34a;
+        }
+        
+        .from-blue-400.via-purple-500.to-orange-500 {
+            background: linear-gradient(to right, #60a5fa, #a855f7, #f97316);
+        }
+        
+        .from-orange-400.via-yellow-500.to-green-500 {
+            background: linear-gradient(to right, #fb923c, #eab308, #22c55e);
+        }
+        
+        .from-blue-400.via-teal-500.to-green-500 {
+            background: linear-gradient(to right, #60a5fa, #14b8a6, #22c55e);
+        }
+        
+        .from-blue-400.via-purple-500.via-orange-400.to-green-500 {
+            background: linear-gradient(to right, #60a5fa, #a855f7, #fb923c, #22c55e);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Mock data for demo
+        const archetypePlans = {
+            wind: {
+                name: "Wind (Restless Wind)",
+                description: "Scattered, anxious, bloated, irregular appetite",
+                day1: {
+                    morning_ritual: {
+                        actions: [
+                            "Warm lemon water (or plain warm water if acidic)",
+                            "3 min alternate nostril breathing to center your mind",
+                            "10 min brisk walk outside or gentle yoga stretches (cat-cow, child's pose, forward fold)"
+                        ],
+                        mindfulness_action: "Before you eat, pause and notice your breath for 3 rounds"
+                    },
+                    breakfast: {
+                        actions: [
+                            "Warm oatmeal with baked apple, cinnamon + pumpkin seeds",
+                            "OR veggie omelet with sautéed spinach + sweet potato"
+                        ],
+                        coaching_note: "Cooked, soft, grounding. Avoid smoothies/cold breakfast"
+                    },
+                    midday_reset: {
+                        actions: [
+                            "Stand up, roll shoulders back, deep chest opening stretch",
+                            "Place a hand on belly + breathe slowly for 1 min → signals 'I'm safe'"
+                        ]
+                    },
+                    lunch: {
+                        actions: [
+                            "Quinoa or rice bowl with roasted carrots, zucchini, chickpeas + olive oil drizzle",
+                            "OR grilled chicken with mashed sweet potato + steamed broccoli"
+                        ],
+                        coaching_note: "Warm + hearty but not heavy. Calms bloating, steadies energy"
+                    },
+                    afternoon_support: {
+                        actions: [
+                            "Herbal tea (ginger or fennel) + a small handful of soaked almonds/walnuts",
+                            "5 min step outside for sunlight → stabilizes circadian rhythm + mood"
+                        ]
+                    },
+                    dinner: {
+                        actions: [
+                            "Lentil + veggie soup with sourdough toast",
+                            "OR baked salmon with steamed asparagus + rice"
+                        ],
+                        coaching_note: "Light and digestible to prevent nighttime bloating"
+                    },
+                    evening_ritual: {
+                        actions: [
+                            "2-min oil massage of feet + soles",
+                            "Write down one thought you'll leave behind today"
+                        ]
+                    }
+                }
+            }
+        };
+
+        // Mock selector function
+        function selectArchetypePlan(constitution) {
+            return {
+                type: 'single',
+                archetype: 'wind',
+                plan: archetypePlans.wind,
+                reasoning: `wind dominance at ${constitution.wind}%`
+            };
+        }
+
+        const ArchetypePlanDisplay = ({ planData, isPreview = true }) => {
+            if (!planData || !planData.plan) {
+                return React.createElement('div', { className: 'archetype-error' },
+                    React.createElement('p', null, 'No plan data available')
+                );
+            }
+
+            const { type, archetype, plan, reasoning } = planData;
+            const dayPlan = plan.day1;
+
+            const getArchetypeTheme = (archetypeKey) => {
+                const themes = {
+                    wind: { primary: '#3B82F6', secondary: '#93C5FD', gradient: 'from-blue-400 to-blue-600' }
+                };
+                return themes[archetypeKey] || themes.wind;
+            };
+
+            const theme = getArchetypeTheme(archetype);
+
+            const sectionIcons = {
+                morning_ritual: '🌅',
+                breakfast: '🍽️',
+                midday_reset: '☀️',
+                lunch: '🥗',
+                afternoon_support: '🍵',
+                dinner: '🌙',
+                evening_ritual: '✨'
+            };
+
+            const sectionNames = {
+                morning_ritual: 'Morning Ritual',
+                breakfast: 'Breakfast',
+                midday_reset: 'Midday Reset',
+                lunch: 'Lunch',
+                afternoon_support: 'Afternoon Support',
+                dinner: 'Dinner',
+                evening_ritual: 'Evening Ritual'
+            };
+
+            const renderSection = (sectionKey, sectionData) => {
+                if (!sectionData) return null;
+
+                return React.createElement('div', { key: sectionKey, className: 'plan-section' }, [
+                    React.createElement('div', { className: 'section-header', key: 'header' }, [
+                        React.createElement('span', { className: 'section-icon', key: 'icon' }, sectionIcons[sectionKey]),
+                        React.createElement('h3', { className: 'section-title', key: 'title' }, sectionNames[sectionKey])
+                    ]),
+                    React.createElement('div', { className: 'section-content', key: 'content' }, [
+                        sectionData.actions && React.createElement('div', { className: 'actions-list', key: 'actions' },
+                            sectionData.actions.map((action, index) =>
+                                React.createElement('div', { key: index, className: 'action-item' }, [
+                                    React.createElement('span', { className: 'action-bullet', key: 'bullet' }, '•'),
+                                    React.createElement('span', { className: 'action-text', key: 'text' }, action)
+                                ])
+                            )
+                        ),
+                        sectionData.mindfulness_action && React.createElement('div', { className: 'mindfulness-action', key: 'mindfulness' }, [
+                            React.createElement('div', { className: 'mindfulness-header', key: 'header' }, [
+                                React.createElement('span', { className: 'mindfulness-icon', key: 'icon' }, '🧘'),
+                                React.createElement('span', { className: 'mindfulness-label', key: 'label' }, 'Mindfulness')
+                            ]),
+                            React.createElement('p', { className: 'mindfulness-text', key: 'text' }, sectionData.mindfulness_action)
+                        ]),
+                        sectionData.coaching_note && React.createElement('div', { className: 'coaching-note', key: 'coaching' }, [
+                            React.createElement('div', { className: 'coaching-header', key: 'header' }, [
+                                React.createElement('span', { className: 'coaching-icon', key: 'icon' }, '💡'),
+                                React.createElement('span', { className: 'coaching-label', key: 'label' }, "Coach's Note")
+                            ]),
+                            React.createElement('p', { className: 'coaching-text', key: 'text' }, sectionData.coaching_note)
+                        ])
+                    ].filter(Boolean))
+                ]);
+            };
+
+            return React.createElement('div', { className: 'archetype-plan-container' }, [
+                isPreview && React.createElement('div', { className: 'preview-banner', key: 'preview' }, [
+                    React.createElement('span', { className: 'preview-icon', key: 'icon' }, '👁️'),
+                    React.createElement('span', { className: 'preview-text', key: 'text' }, 'This is your free preview')
+                ]),
+
+                React.createElement('div', { className: `archetype-header bg-gradient-to-r ${theme.gradient}`, key: 'header' }, [
+                    React.createElement('div', { className: 'header-content', key: 'content' }, [
+                        React.createElement('h1', { className: 'archetype-name', key: 'name' }, plan.name),
+                        React.createElement('p', { className: 'archetype-description', key: 'desc' }, plan.description),
+                        React.createElement('div', { className: 'selection-reasoning', key: 'reasoning' }, [
+                            React.createElement('span', { className: 'reasoning-icon', key: 'icon' }, '🎯'),
+                            React.createElement('span', { className: 'reasoning-text', key: 'text' }, reasoning)
+                        ])
+                    ]),
+                    React.createElement('div', { className: 'header-decoration', key: 'decoration' },
+                        React.createElement('div', { className: 'archetype-symbol' }, '🌬️')
+                    )
+                ]),
+
+                React.createElement('div', { className: 'plan-content', key: 'content' }, [
+                    React.createElement('div', { className: 'day-header', key: 'day-header' }, [
+                        React.createElement('h2', { className: 'day-title', key: 'title' }, 'Day 1 Plan'),
+                        React.createElement('p', { className: 'day-subtitle', key: 'subtitle' }, 'Your personalized daily routine')
+                    ]),
+                    React.createElement('div', { className: 'sections-container', key: 'sections' },
+                        Object.entries(dayPlan).map(([sectionKey, sectionData]) =>
+                            renderSection(sectionKey, sectionData)
+                        )
+                    )
+                ]),
+
+                isPreview && React.createElement('div', { className: 'upgrade-cta', key: 'cta' },
+                    React.createElement('div', { className: 'cta-content' }, [
+                        React.createElement('div', { className: 'cta-header', key: 'header' }, [
+                            React.createElement('h3', { className: 'cta-title', key: 'title' }, 'Unlock Your Complete Journey'),
+                            React.createElement('p', { className: 'cta-subtitle', key: 'subtitle' }, 'Get 30 days of personalized plans + progress tracking')
+                        ]),
+                        React.createElement('div', { className: 'cta-features', key: 'features' }, [
+                            React.createElement('div', { className: 'cta-feature', key: 'f1' }, [
+                                React.createElement('span', { className: 'feature-icon', key: 'icon' }, '📅'),
+                                React.createElement('span', { className: 'feature-text', key: 'text' }, '30-day progressive plan')
+                            ]),
+                            React.createElement('div', { className: 'cta-feature', key: 'f2' }, [
+                                React.createElement('span', { className: 'feature-icon', key: 'icon' }, '📊'),
+                                React.createElement('span', { className: 'feature-text', key: 'text' }, 'Daily progress tracking')
+                            ]),
+                            React.createElement('div', { className: 'cta-feature', key: 'f3' }, [
+                                React.createElement('span', { className: 'feature-icon', key: 'icon' }, '🎯'),
+                                React.createElement('span', { className: 'feature-text', key: 'text' }, 'Personalized adjustments')
+                            ]),
+                            React.createElement('div', { className: 'cta-feature', key: 'f4' }, [
+                                React.createElement('span', { className: 'feature-icon', key: 'icon' }, '💬'),
+                                React.createElement('span', { className: 'feature-text', key: 'text' }, 'Coach guidance')
+                            ])
+                        ]),
+                        React.createElement('button', { className: `upgrade-button bg-gradient-to-r ${theme.gradient}`, key: 'button' }, [
+                            React.createElement('span', { className: 'button-text', key: 'text' }, 'Unlock Full Plan'),
+                            React.createElement('span', { className: 'button-icon', key: 'icon' }, '🚀')
+                        ]),
+                        React.createElement('p', { className: 'cta-guarantee', key: 'guarantee' }, '7-day free trial • Cancel anytime')
+                    ])
+                )
+            ].filter(Boolean));
+        };
+
+        // Demo
+        const planData = selectArchetypePlan({ wind: 55, flame: 25, ground: 20 });
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(ArchetypePlanDisplay, { planData, isPreview: true }));
+    </script>
+</body>
+</html>

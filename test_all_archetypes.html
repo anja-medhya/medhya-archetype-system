@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Archetype Plans - Interactive Test</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="ArchetypePlanDisplay.css">
+    <style>
+        body { margin: 0; padding: 0; background: #fafafa; }
+        .demo-controls {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: white;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .demo-select {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            margin-bottom: 8px;
+        }
+        .constitution-info {
+            font-size: 13px;
+            color: #6b7280;
+            background: #f9fafb;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+        
+        /* Tailwind gradient classes */
+        .bg-gradient-to-r { background-image: linear-gradient(to right, var(--tw-gradient-stops)); }
+        .from-blue-400 { --tw-gradient-from: #60a5fa; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(96 165 250 / 0)); }
+        .to-blue-600 { --tw-gradient-to: #2563eb; }
+        .from-orange-400 { --tw-gradient-from: #fb923c; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(251 146 60 / 0)); }
+        .to-orange-600 { --tw-gradient-to: #ea580c; }
+        .from-green-400 { --tw-gradient-from: #4ade80; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(74 222 128 / 0)); }
+        .to-green-600 { --tw-gradient-to: #16a34a; }
+        .from-blue-400.via-purple-500.to-orange-500 { background: linear-gradient(to right, #60a5fa, #a855f7, #f97316); }
+        .from-orange-400.via-yellow-500.to-green-500 { background: linear-gradient(to right, #fb923c, #eab308, #22c55e); }
+        .from-blue-400.via-teal-500.to-green-500 { background: linear-gradient(to right, #60a5fa, #14b8a6, #22c55e); }
+        .from-blue-400.via-purple-500.via-orange-400.to-green-500 { background: linear-gradient(to right, #60a5fa, #a855f7, #fb923c, #22c55e); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Include the full archetype plans data
+        const archetypePlans = {
+            wind: {
+                name: "Wind (Restless Wind)",
+                description: "Scattered, anxious, bloated, irregular appetite",
+                day1: {
+                    morning_ritual: {
+                        actions: ["Warm lemon water (or plain warm water if acidic)", "3 min alternate nostril breathing to center your mind", "10 min brisk walk outside or gentle yoga stretches"],
+                        mindfulness_action: "Before you eat, pause and notice your breath for 3 rounds"
+                    },
+                    breakfast: {
+                        actions: ["Warm oatmeal with baked apple, cinnamon + pumpkin seeds", "OR veggie omelet with sautéed spinach + sweet potato"],
+                        coaching_note: "Cooked, soft, grounding. Avoid smoothies/cold breakfast"
+                    },
+                    lunch: {
+                        actions: ["Quinoa or rice bowl with roasted carrots, zucchini, chickpeas + olive oil drizzle", "OR grilled chicken with mashed sweet potato + steamed broccoli"],
+                        coaching_note: "Warm + hearty but not heavy. Calms bloating, steadies energy"
+                    },
+                    dinner: {
+                        actions: ["Lentil + veggie soup with sourdough toast", "OR baked salmon with steamed asparagus + rice"],
+                        coaching_note: "Light and digestible to prevent nighttime bloating"
+                    },
+                    evening_ritual: {
+                        actions: ["2-min oil massage of feet + soles", "Write down one thought you'll leave behind today"]
+                    }
+                }
+            },
+            flame: {
+                name: "Flame (Burning Flame)",
+                description: "Sharp hunger, acidity, irritability, restless sleep",
+                day1: {
+                    morning_ritual: {
+                        actions: ["Warm water (skip lemon if acidity-prone)", "3 min cooling breath (inhale left nostril, exhale right)", "15 min morning walk or yoga flow (gentle sun salutations, twists)"],
+                        mindfulness_action: "Notice your hunger cues today — eat before 'hangry' strikes"
+                    },
+                    breakfast: {
+                        actions: ["Oatmeal cooked with pear/apple + chia seeds + sunflower seeds", "OR avocado & egg wrap on whole grain tortilla", "OR buckwheat groats cooked with beet + cardamom"],
+                        coaching_note: "Always warm + substantial to meet strong appetite, but gentle on digestion"
+                    },
+                    midday_reset: {
+                        actions: ["Step away from screens for 2 min. Place palm on chest + breathe slowly", "Drink room-temp water (avoid ice)"]
+                    },
+                    lunch: {
+                        actions: ["Brown rice or quinoa with lightly cooked seasonal veggies + fresh cilantro", "OR turkey wrap with avocado, cucumber, greens"],
+                        coaching_note: "Avoid chili, vinegar, too much spice — fuels acidity + irritability"
+                    },
+                    afternoon_support: {
+                        actions: ["Sliced apple/pear with almond butter", "5 min outdoors — get natural light, regulate cortisol"]
+                    },
+                    dinner: {
+                        actions: ["Steamed veggies + tofu with rice", "OR grilled fish with quinoa + steamed greens"],
+                        coaching_note: "Light evening meal → prevents overheating at night"
+                    },
+                    evening_ritual: {
+                        actions: ["Gentle seated twists or child's pose", "Rub behind ears (vagus nerve)", "1-minute gratitude journaling"]
+                    }
+                }
+            },
+            ground: {
+                name: "Ground (Stagnant Ground)",
+                description: "Heavy, sluggish, low motivation, cravings",
+                day1: {
+                    morning_ritual: {
+                        actions: ["Warm lemon water to wake digestion", "2 min vigorous arm swings + 10 squats", "20 min brisk walk, dance, or light strength training (gets circulation going)"],
+                        mindfulness_action: "Set one energizing intention for the day: 'I choose movement over stagnation'"
+                    },
+                    breakfast: {
+                        actions: ["Warm quinoa porridge with berries + chia seeds", "OR boiled eggs with sautéed veggies + avocado"],
+                        coaching_note: "Light but energizing, no creamy/sugary starts"
+                    },
+                    midday_reset: {
+                        actions: ["Stand, stretch arms overhead, deep breath", "Walk stairs or quick 3 min pace walk"]
+                    },
+                    lunch: {
+                        actions: ["Lentil soup with spinach + whole grain bread", "OR grilled chicken/fish with roasted veggies + small portion rice"],
+                        coaching_note: "Light proteins + warming spices → stoke sluggish digestion"
+                    },
+                    afternoon_support: {
+                        actions: ["Herbal tea (ginger/fennel) + apple slices or hummus + veggies", "2 min heel drops → activates circulation + lymph flow"]
+                    },
+                    dinner: {
+                        actions: ["Veggie soup with beans", "OR baked fish with steamed broccoli + quinoa"],
+                        coaching_note: "Skip fried or creamy foods — increase heaviness"
+                    },
+                    evening_ritual: {
+                        actions: ["Oil massage lower legs + soles", "Write down one small clutter you'll clear tomorrow (mental or physical)"]
+                    }
+                }
+            },
+            wind_flame: {
+                name: "Wind + Flame (Storm Energy – Overextended Achiever)",
+                description: "Scattered + driven, anxious + irritable, bloating + acidity, insomnia",
+                day1: {
+                    morning_ritual: {
+                        actions: ["Start with warm water (no lemon if acidity-prone)", "3 min alternate nostril breathing → calms both racing mind (Wind) + overheated nerves (Flame)", "10 min yoga flow: grounding poses (child's pose, forward fold) + gentle twists for digestion"],
+                        mindfulness_action: "Before opening phone, place hand on chest, notice 3 breaths, say: 'I choose steadiness today'"
+                    },
+                    breakfast: {
+                        actions: ["Warm oatmeal cooked with pear/apple + sunflower/pumpkin seeds", "Alternative: Egg + avocado wrap on whole grain"],
+                        coaching_note: "Keeps digestion steady, prevents 'hangry crashes'"
+                    },
+                    lunch: {
+                        actions: ["Quinoa or rice bowl with roasted root veggies (carrot, zucchini, beet) + grilled chicken/fish", "Drizzle with olive oil + fresh cilantro"],
+                        coaching_note: "Balances lightness of Wind with substance, cools Fire without heaviness"
+                    },
+                    afternoon_support: {
+                        actions: ["Herbal tea (fennel or chamomile)", "2-min belly breathing if anxiety builds", "Step outdoors for sunlight → natural stress reset"]
+                    },
+                    dinner: {
+                        actions: ["Light vegetable + lentil soup with sourdough toast", "OR steamed fish + rice + asparagus"],
+                        coaching_note: "Warm + light → supports digestion, prevents night acidity/bloating"
+                    },
+                    evening_ritual: {
+                        actions: ["Oil massage on soles + lower legs", "Journal one scattered thought + let it go", "End with 3 cooling breaths (inhale left nostril, exhale right)"]
+                    }
+                }
+            },
+            flame_ground: {
+                name: "Flame + Ground (Volcano Energy – Pressured Stabilizer)",
+                description: "Irritable + heavy, hot + sluggish, inflammation + fatigue",
+                day1: {
+                    morning_ritual: {
+                        actions: ["Warm water (skip lemon)", "5 min brisk walk or 15 bodyweight squats → wakes up circulation", "2 min chest-opening stretches → release irritability"],
+                        mindfulness_action: "Ask yourself, 'Where can I let go of pressure today?'"
+                    },
+                    breakfast: {
+                        actions: ["Buckwheat porridge with blueberries + pumpkin seeds", "Alternative: 2 boiled eggs + sautéed spinach with avocado toast"],
+                        coaching_note: "Light proteins, cooling fruits — fuel without heaviness or overheating"
+                    },
+                    lunch: {
+                        actions: ["Lentil + spinach soup with whole grain bread", "OR grilled chicken/fish with quinoa + steamed zucchini", "Add cooling herbs (mint, cilantro)"],
+                        coaching_note: "Stimulates sluggish digestion while calming heat"
+                    },
+                    afternoon_support: {
+                        actions: ["Herbal tea (mint, fennel)", "Heel drops (20x) to activate lymph + energy", "5 min outdoor walk"]
+                    },
+                    dinner: {
+                        actions: ["Steamed tofu/fish with quinoa + broccoli", "OR veggie stir fry with brown rice"],
+                        coaching_note: "Light evening meal → prevents night heat + heaviness"
+                    },
+                    evening_ritual: {
+                        actions: ["Rub behind ears (vagus nerve) + 2 min slow breathing", "Gratitude journaling → reduces irritability", "Legs-up-the-wall pose for 2 min before bed → circulation boost"]
+                    }
+                }
+            },
+            wind_ground: {
+                name: "Wind + Ground (Cloud Energy – Heavy Drifter)",
+                description: "Fatigue + anxiety, bloating + sluggish digestion, scattered yet stuck",
+                day1: {
+                    morning_ritual: {
+                        actions: ["Warm lemon water to kickstart digestion", "3 min belly breathing (hands on abdomen)", "10 min brisk walk → wakes body + clears fog"],
+                        mindfulness_action: "Write down 1 small action you'll do today, however tiny"
+                    },
+                    breakfast: {
+                        actions: ["Warm oatmeal with apple + cinnamon + walnuts", "Alternative: Veggie omelet with sautéed spinach + sweet potato"],
+                        coaching_note: "Grounds scattered energy but keeps it light to avoid sluggishness"
+                    },
+                    lunch: {
+                        actions: ["Grain bowl: quinoa + roasted sweet potato + chickpeas + greens", "OR grilled salmon with mashed carrots + steamed broccoli"],
+                        coaching_note: "Cooked + balanced → avoids bloating and heaviness together"
+                    },
+                    afternoon_support: {
+                        actions: ["Herbal tea (ginger + fennel)", "3 min arm swings or torso twists → stimulates sluggish digestion", "Quick outdoor sunlight break"]
+                    },
+                    dinner: {
+                        actions: ["Light lentil soup with sourdough toast", "OR baked chicken/fish with zucchini + green beans"],
+                        coaching_note: "Easier to digest, reduces evening gas + heaviness"
+                    },
+                    evening_ritual: {
+                        actions: ["Warm oil foot massage", "Write down 1 thought to release + 1 small win today", "Child's pose or seated forward fold → calms anxiety before sleep"]
+                    }
+                }
+            },
+            tri_imbalance: {
+                name: "Tri-imbalance (Disharmony State)",
+                description: "Energy swings, mood instability, unpredictable digestion, fatigue",
+                day1: {
+                    morning_ritual: {
+                        actions: ["Warm water, sip slowly", "3 min mindful breathing", "Gentle yoga flow"],
+                        mindfulness_action: "Say: 'I will do one thing at a time today'"
+                    },
+                    breakfast: {
+                        actions: ["Warm oatmeal with stewed apple + chia + sunflower seeds"],
+                        coaching_note: "Stable, balanced, nourishing"
+                    },
+                    lunch: {
+                        actions: ["Lentil soup with root veggies + whole grain toast"],
+                        coaching_note: "Easy to digest, cooling + grounding together"
+                    },
+                    dinner: {
+                        actions: ["Light veggie stir fry with rice"],
+                        coaching_note: "Soothes digestion, avoids overload before bed"
+                    },
+                    evening_ritual: {
+                        actions: ["Oil massage feet/legs", "Write 3 gratitude notes"]
+                    }
+                }
+            }
+        };
+
+        function selectArchetypePlan(constitution) {
+            const { wind, flame, ground } = constitution;
+            const archetypes = [
+                { name: 'wind', value: wind },
+                { name: 'flame', value: flame },
+                { name: 'ground', value: ground }
+            ].sort((a, b) => b.value - a.value);
+
+            const [dominant, secondary, tertiary] = archetypes;
+
+            if (dominant.value > 45) {
+                const archetypePlan = archetypePlans[dominant.name];
+                if (archetypePlan) {
+                    return {
+                        type: 'single',
+                        archetype: dominant.name,
+                        plan: archetypePlan,
+                        reasoning: `${dominant.name} dominance at ${dominant.value}%`
+                    };
+                }
+            }
+
+            const maxDifference = dominant.value - tertiary.value;
+            if (maxDifference <= 10) {
+                return {
+                    type: 'tri_imbalance',
+                    archetype: 'tri_imbalance',
+                    plan: archetypePlans.tri_imbalance,
+                    reasoning: `All archetypes within 10% range (${tertiary.value}%-${dominant.value}%)`
+                };
+            }
+
+            const topTwoDifference = dominant.value - secondary.value;
+            if (topTwoDifference <= 15) {
+                return {
+                    type: 'mixed',
+                    archetype: 'wind_flame', // simplified for demo
+                    plan: archetypePlans.wind_flame,
+                    reasoning: `${dominant.name} (${dominant.value}%) and ${secondary.name} (${secondary.value}%) within 15% difference`
+                };
+            }
+
+            return {
+                type: 'single',
+                archetype: dominant.name,
+                plan: archetypePlans[dominant.name],
+                reasoning: `Default to dominant ${dominant.name} at ${dominant.value}%`
+            };
+        }
+
+        // Demo constitutions
+        const demoConstitutions = {
+            wind_dominant: { wind: 55, flame: 25, ground: 20, label: 'Wind Dominant (55%)', desc: 'Scattered, anxious traits' },
+            flame_dominant: { wind: 20, flame: 60, ground: 20, label: 'Flame Dominant (60%)', desc: 'Intense, driven traits' },
+            ground_dominant: { wind: 20, flame: 25, ground: 55, label: 'Ground Dominant (55%)', desc: 'Heavy, sluggish traits' },
+            wind_flame_mixed: { wind: 42, flame: 38, ground: 20, label: 'Wind + Flame Mixed', desc: 'Storm energy' },
+            flame_ground_mixed: { wind: 25, flame: 40, ground: 35, label: 'Flame + Ground Mixed', desc: 'Volcano energy' },
+            wind_ground_mixed: { wind: 42, flame: 21, ground: 37, label: 'Wind + Ground Mixed', desc: 'Cloud energy' },
+            tri_imbalance: { wind: 34, flame: 33, ground: 33, label: 'Tri-imbalance', desc: 'All energies in disharmony' }
+        };
+
+        const ArchetypePlanDisplay = ({ planData, isPreview = true }) => {
+            if (!planData || !planData.plan) {
+                return React.createElement('div', { className: 'archetype-error' },
+                    React.createElement('p', null, 'No plan data available')
+                );
+            }
+
+            const { type, archetype, plan, reasoning } = planData;
+            const dayPlan = plan.day1;
+
+            const getArchetypeTheme = (archetypeKey) => {
+                const themes = {
+                    wind: { gradient: 'from-blue-400 to-blue-600' },
+                    flame: { gradient: 'from-orange-400 to-orange-600' },
+                    ground: { gradient: 'from-green-400 to-green-600' },
+                    wind_flame: { gradient: 'from-blue-400 via-purple-500 to-orange-500' },
+                    tri_imbalance: { gradient: 'from-blue-400 via-purple-500 via-orange-400 to-green-500' }
+                };
+                return themes[archetypeKey] || themes.wind;
+            };
+
+            const theme = getArchetypeTheme(archetype);
+            
+            // Get theme class for container
+            const getThemeClass = (archetypeKey) => {
+                if (archetypeKey === 'wind') return 'wind-theme';
+                if (archetypeKey === 'flame') return 'flame-theme';
+                if (archetypeKey === 'ground') return 'ground-theme';
+                if (archetypeKey === 'tri_imbalance') return 'tri-theme';
+                return 'mixed-theme'; // for all mixed types
+            };
+            const themeClass = getThemeClass(archetype);
+            
+            const sectionIcons = {
+                morning_ritual: '🌅', breakfast: '🍽️', midday_reset: '☀️', lunch: '🥗', afternoon_support: '🍵', dinner: '🌙', evening_ritual: '✨'
+            };
+            const sectionNames = {
+                morning_ritual: 'Morning Ritual', breakfast: 'Breakfast', midday_reset: 'Midday Reset', lunch: 'Lunch', afternoon_support: 'Afternoon Support', dinner: 'Dinner', evening_ritual: 'Evening Ritual'
+            };
+
+            const renderSection = (sectionKey, sectionData) => {
+                if (!sectionData) return null;
+                return React.createElement('div', { key: sectionKey, className: 'plan-section' }, [
+                    React.createElement('div', { className: 'section-header', key: 'header' }, [
+                        React.createElement('span', { className: 'section-icon', key: 'icon' }, sectionIcons[sectionKey]),
+                        React.createElement('h3', { className: 'section-title', key: 'title' }, sectionNames[sectionKey])
+                    ]),
+                    React.createElement('div', { className: 'section-content', key: 'content' }, [
+                        sectionData.actions && React.createElement('div', { className: 'actions-list', key: 'actions' },
+                            sectionData.actions.map((action, index) =>
+                                React.createElement('div', { key: index, className: 'action-item' }, [
+                                    React.createElement('span', { className: 'action-bullet', key: 'bullet' }, '•'),
+                                    React.createElement('span', { className: 'action-text', key: 'text' }, action)
+                                ])
+                            )
+                        ),
+                        sectionData.mindfulness_action && React.createElement('div', { className: 'mindfulness-action', key: 'mindfulness' }, [
+                            React.createElement('div', { className: 'mindfulness-header', key: 'header' }, [
+                                React.createElement('span', { className: 'mindfulness-icon', key: 'icon' }, '🧘'),
+                                React.createElement('span', { className: 'mindfulness-label', key: 'label' }, 'Mindfulness')
+                            ]),
+                            React.createElement('p', { className: 'mindfulness-text', key: 'text' }, sectionData.mindfulness_action)
+                        ]),
+                        sectionData.coaching_note && React.createElement('div', { className: 'coaching-note', key: 'coaching' }, [
+                            React.createElement('div', { className: 'coaching-header', key: 'header' }, [
+                                React.createElement('span', { className: 'coaching-icon', key: 'icon' }, '💡'),
+                                React.createElement('span', { className: 'coaching-label', key: 'label' }, "Coach's Note")
+                            ]),
+                            React.createElement('p', { className: 'coaching-text', key: 'text' }, sectionData.coaching_note)
+                        ])
+                    ].filter(Boolean))
+                ]);
+            };
+
+            return React.createElement('div', { className: `archetype-plan-container ${themeClass}` }, [
+                isPreview && React.createElement('div', { className: 'preview-banner', key: 'preview' }, [
+                    React.createElement('span', { className: 'preview-icon', key: 'icon' }, '👁️'),
+                    React.createElement('span', { className: 'preview-text', key: 'text' }, 'This is your free preview')
+                ]),
+                React.createElement('div', { className: `archetype-header bg-gradient-to-r ${theme.gradient}`, key: 'header' }, [
+                    React.createElement('div', { className: 'header-content', key: 'content' }, [
+                        React.createElement('h1', { className: 'archetype-name', key: 'name' }, plan.name),
+                        React.createElement('p', { className: 'archetype-description', key: 'desc' }, plan.description),
+                        React.createElement('div', { className: 'selection-reasoning', key: 'reasoning' }, [
+                            React.createElement('span', { className: 'reasoning-icon', key: 'icon' }, '🎯'),
+                            React.createElement('span', { className: 'reasoning-text', key: 'text' }, reasoning)
+                        ])
+                    ])
+                ]),
+                React.createElement('div', { className: 'plan-content', key: 'content' }, [
+                    React.createElement('div', { className: 'day-header', key: 'day-header' }, [
+                        React.createElement('h2', { className: 'day-title', key: 'title' }, 'Day 1 Plan'),
+                        React.createElement('p', { className: 'day-subtitle', key: 'subtitle' }, 'Your personalized daily routine')
+                    ]),
+                    React.createElement('div', { className: 'sections-container', key: 'sections' },
+                        Object.entries(dayPlan).map(([sectionKey, sectionData]) => renderSection(sectionKey, sectionData))
+                    )
+                ]),
+                isPreview && React.createElement('div', { className: 'upgrade-cta', key: 'cta' },
+                    React.createElement('div', { className: 'cta-content' }, [
+                        React.createElement('div', { className: 'cta-header', key: 'header' }, [
+                            React.createElement('h3', { className: 'cta-title', key: 'title' }, 'Unlock Your Complete Journey'),
+                            React.createElement('p', { className: 'cta-subtitle', key: 'subtitle' }, 'Get 30 days of personalized plans + progress tracking')
+                        ]),
+                        React.createElement('button', { className: `upgrade-button bg-gradient-to-r ${theme.gradient}`, key: 'button' }, [
+                            React.createElement('span', { className: 'button-text', key: 'text' }, 'Unlock Full Plan'),
+                            React.createElement('span', { className: 'button-icon', key: 'icon' }, '🚀')
+                        ])
+                    ])
+                )
+            ].filter(Boolean));
+        };
+
+        const Demo = () => {
+            const [selectedDemo, setSelectedDemo] = React.useState('wind_dominant');
+            const currentConstitution = demoConstitutions[selectedDemo];
+            const planData = selectArchetypePlan({
+                wind: currentConstitution.wind,
+                flame: currentConstitution.flame,
+                ground: currentConstitution.ground
+            });
+
+            return React.createElement('div', null, [
+                React.createElement('div', { className: 'demo-controls', key: 'controls' }, [
+                    React.createElement('h2', { key: 'title', style: { margin: '0 0 12px 0', fontSize: '18px', color: '#1f2937' } }, 'Test All Archetype Plans'),
+                    React.createElement('select', {
+                        key: 'select',
+                        className: 'demo-select',
+                        value: selectedDemo,
+                        onChange: (e) => setSelectedDemo(e.target.value)
+                    }, Object.entries(demoConstitutions).map(([key, config]) =>
+                        React.createElement('option', { key, value: key }, `${config.label} - ${config.desc}`)
+                    )),
+                    React.createElement('div', { key: 'info', className: 'constitution-info' },
+                        `Constitution: Wind ${currentConstitution.wind}% • Flame ${currentConstitution.flame}% • Ground ${currentConstitution.ground}%`
+                    )
+                ]),
+                React.createElement(ArchetypePlanDisplay, { key: 'display', planData, isPreview: true })
+            ]);
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(Demo));
+    </script>
+</body>
+</html>
